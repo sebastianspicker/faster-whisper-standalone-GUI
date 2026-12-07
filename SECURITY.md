@@ -1,8 +1,10 @@
 # Security Policy
 
+> **This repository is archived.** It no longer accepts issues, pull requests or security reports, and no fixes will be released. You are welcome to fork it; see [ARCHIVE.md](ARCHIVE.md).
+
 ## Supported Versions
 
-This project is **provided as is** and is **no longer actively maintained**. No formal support or security update windows are offered. Vulnerabilities may not be addressed. For maintained alternatives, see [Alternatives & Successors](README.md#alternatives--successors).
+This project is **provided as is** and is **no longer actively maintained**. No formal support or security update windows are offered. Vulnerabilities may not be addressed. For maintained alternatives, see [Alternatives](README.md#alternatives).
 
 If you still wish to report a security issue, please follow the process below.
 

@@ -1,7 +1,7 @@
 # Faster Whisper Standalone GUI (PowerShell)
 
 
-> **Better alternatives:** [Buzz](https://github.com/chidiwilliams/buzz) (cross-platform), [Vibe](https://github.com/thewh1teagle/vibe) (cross-platform, whisper.cpp) and [MacWhisper](https://goodsnooze.gumroad.com/l/macwhisper) (macOS) are maintained, more capable, and easier to install than this Windows-only PowerShell wrapper. See [Alternatives & Successors](#alternatives--successors).
+> **Archived proof of concept.** This repository is no longer maintained and is provided "as is", without warranty or support. It shows that local, offline speech transcription on Windows can be done with open-source software (faster-whisper) behind a simple GUI, instead of buying a transcription service. **Alternatives:** [Buzz](https://github.com/chidiwilliams/buzz), [Vibe](https://github.com/thewh1teagle/vibe), [whisper.cpp](https://github.com/ggml-org/whisper.cpp), [MacWhisper](https://goodsnooze.gumroad.com/l/macwhisper). See [Alternatives](#alternatives).
 
 A Windows application that converts speech in audio and video files into text. It provides a simple graphical interface -- no command-line knowledge needed for basic use.
 
@@ -10,12 +10,13 @@ A Windows application that converts speech in audio and video files into text. I
 <details>
 <summary>Status and limitations</summary>
 
-**Project status: archived independent project.** I developed this Windows PowerShell
-transcription wrapper independently alongside my main professional work. It is no
-longer actively maintained and remains available as a reference implementation or
-starting point for adaptation, rather than a ready-to-use, supported transcription
-product. Review the external executable and test compatibility with your setup before
-reuse.
+**Project status: archived proof of concept.** This repository shows that local,
+offline speech transcription on Windows can be done with open-source software
+(faster-whisper) behind a simple GUI, instead of buying a transcription service. It is
+no longer maintained and is provided "as is", without warranty or support. Review the
+external executable and test it with your setup before reuse; you are responsible for
+adapting it. The fixes from the 2026-11-01 source audit were merged without a
+verification run.
 
 **Disclaimer.** Automated transcripts and translations can contain errors. Verify
 important wording against the original recording; you are responsible for deciding
@@ -273,16 +274,16 @@ For archive notice and maintained alternative, see [ARCHIVE.md](ARCHIVE.md).
 - **No progress shown during transcription**: Check the “Show progress in console window” option before starting.
 - **Script does not start**: Make sure you are using PowerShell 7+ (`pwsh`), not Windows PowerShell 5.1. You can check your version by running `$PSVersionTable.PSVersion` in PowerShell. If it stops with "This script needs an STA session", start it with `pwsh -STA -File .\run_faster_whisper_xxl.ps1`.
 
-## Alternatives & Successors
+## Alternatives
 
-> This project is archived. Consider these actively maintained alternatives:
+These projects are maintained and cover the same task.
 
-| Project | Description | Link |
-|---------|-------------|------|
-| Buzz | Cross-platform Whisper GUI (Python) | [GitHub](https://github.com/chidiwilliams/buzz) |
-| MacWhisper | Native macOS Whisper transcription app | [goodsnooze.gumroad.com](https://goodsnooze.gumroad.com/l/macwhisper) |
-| Whisper.cpp | High-performance C++ Whisper port with GUIs | [GitHub](https://github.com/ggerganov/whisper.cpp) |
-| Vibe | Cross-platform Whisper GUI built on whisper.cpp | [GitHub](https://github.com/thewh1teagle/vibe) |
+| Project | What it is | Type | Link |
+|---------|------------|------|------|
+| Buzz | Offline Whisper transcription GUI, cross-platform | open source | [GitHub](https://github.com/chidiwilliams/buzz) |
+| Vibe | Local transcription app, cross-platform, whisper.cpp | open source | [GitHub](https://github.com/thewh1teagle/vibe) |
+| whisper.cpp | C/C++ Whisper port with GUIs built on it | open source | [GitHub](https://github.com/ggml-org/whisper.cpp) |
+| MacWhisper | Native macOS Whisper transcription app | commercial | [Gumroad](https://goodsnooze.gumroad.com/l/macwhisper) |
 
 ## License
 
