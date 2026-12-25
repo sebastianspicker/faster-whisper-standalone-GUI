@@ -1,0 +1,19 @@
+<!-- One question or message. Buttons are added in Platform.ps1; the safe one comes last. -->
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="480" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" UseLayoutRounding="True" SnapsToDevicePixels="True"
+        FontFamily="Segoe UI" FontSize="14" TextOptions.TextFormattingMode="Display"
+        Background="{DynamicResource Brush.Window}" Foreground="{DynamicResource Brush.Text}">
+  <StackPanel>
+    <StackPanel Margin="20,12,20,20">
+      <TextBlock x:Name="Heading" Style="{DynamicResource Text.Heading}"/>
+      <TextBlock x:Name="Body" Style="{DynamicResource Text.Body}" Margin="0,8,0,0"/>
+      <TextBlock x:Name="Detail" Style="{DynamicResource Text.Body}" Margin="0,8,0,0" Foreground="{DynamicResource Brush.TextSecondary}"/>
+    </StackPanel>
+    <Border Padding="20,8,12,12" BorderThickness="0,1,0,0"
+            Background="{DynamicResource Brush.Band}" BorderBrush="{DynamicResource Brush.Divider}">
+      <WrapPanel x:Name="Buttons" HorizontalAlignment="Right"/>
+    </Border>
+  </StackPanel>
+</Window>

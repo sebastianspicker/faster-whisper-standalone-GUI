@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     Sets EndTime, DurationSeconds (rounded to 0.1), ExitCode and Succeeded. ErrorMessage is only
-    set when the run did not succeed and the summary has no message yet.
+    set when the summary has no message yet.
 #>
 function Close-FasterWhisperRunSummary {
     [CmdletBinding()]
@@ -18,16 +18,19 @@ function Close-FasterWhisperRunSummary {
         [object]$ExitCode = $null,
 
         [Parameter()]
+        [switch]$Succeeded,
+
+        [Parameter()]
         [AllowEmptyString()]
         [string]$ErrorMessage = ''
     )
 
     $Summary.EndTime = Get-Date
-    $Summary.DurationSeconds = [Math]::Round(($Summary.EndTime - $Summary.StartTime).TotalSeconds, 1)
+    $Summary.DurationSeconds = [Math]::Round(($Summary.EndTime.ToUniversalTime() - $Summary.StartTime.ToUniversalTime()).TotalSeconds, 1)
     $Summary.ExitCode = $ExitCode
-    $Summary.Succeeded = ($null -ne $ExitCode -and $ExitCode -eq 0)
+    $Summary.Succeeded = [bool]$Succeeded
 
-    if (-not $Summary.Succeeded -and [string]::IsNullOrEmpty($Summary.ErrorMessage)) {
+    if ($ErrorMessage -and [string]::IsNullOrEmpty($Summary.ErrorMessage)) {
         $Summary.ErrorMessage = $ErrorMessage
     }
 

@@ -37,10 +37,7 @@ function Get-FasterWhisperArgumentList {
         [string]$Language = '',
 
         [Parameter(Mandatory)]
-        [bool]$PlayConfirmationSound,
-
-        [Parameter(Mandatory)]
-        [bool]$ShowCliProgress
+        [bool]$PlayConfirmationSound
     )
 
     $argList = @(
@@ -55,16 +52,18 @@ function Get-FasterWhisperArgumentList {
     $argList += @(
         '--model', $Model
         '--output_dir', $OutputDirectory
-        '--output_format', $OutputFormat
+        # The engine's own 'txt' has a time range on every line. Its 'text' is plain and also ends in .txt
+        '--output_format', ($OutputFormat -eq 'txt' ? 'text' : $OutputFormat)
         '--task', $Task
         '--best_of', $BestOf
         '--beam_size', $BeamSize
         '--patience', $Patience
         '--temperature', $Temperature
+        # Without this the engine prints the transcript itself, in plain view, to the console
+        '--print_progress'
     )
 
     if (-not $PlayConfirmationSound) { $argList += '--beep_off' }
-    if ($ShowCliProgress) { $argList += '--print_progress' }
 
     return [string[]]$argList
 }

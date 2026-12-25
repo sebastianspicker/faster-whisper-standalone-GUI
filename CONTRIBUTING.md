@@ -2,7 +2,7 @@
 
 > **This repository is archived.** It no longer accepts issues, pull requests or security reports, and no fixes will be released. You are welcome to fork it; see [ARCHIVE.md](ARCHIVE.md).
 
-This project is **no longer actively maintained** and is provided **as is**. Pull requests and issues may not be reviewed or merged.
+This project is **no longer actively maintained** and is provided **as is**.
 
 For maintained alternatives, see [Alternatives](README.md#alternatives).
 

@@ -3,7 +3,7 @@
     Records a failure on a run object and finalizes its summary.
 
 .DESCRIPTION
-    Sets Run.Failure (Title $null means silent), clears Run.StartInfo and finalizes the summary
+    Sets Run.Failure (Code is stable and meant for callers that translate; Title $null means silent), clears Run.StartInfo and finalizes the summary
     with ExitCode $null. Returns the run.
 #>
 function Close-FasterWhisperRunWithFailure {
@@ -13,9 +13,13 @@ function Close-FasterWhisperRunWithFailure {
         [Parameter(Mandatory)]
         [pscustomobject]$Run,
 
+        [Parameter(Mandatory)]
+        [string]$Code,
+
+        # Not [string]: that would turn $null into an empty title
         [Parameter()]
         [AllowNull()]
-        [string]$Title,
+        [object]$Title,
 
         [Parameter(Mandatory)]
         [string]$Message,
@@ -26,6 +30,7 @@ function Close-FasterWhisperRunWithFailure {
     )
 
     $Run.Failure = [pscustomobject]@{
+        Code = $Code
         Title = $Title
         Message = $Message
         Icon = $Icon

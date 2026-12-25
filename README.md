@@ -1,22 +1,20 @@
-# Faster Whisper Standalone GUI (PowerShell)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="UI/Assets/wordmark-dark.svg">
+  <img src="UI/Assets/wordmark-light.svg" alt="Mitschrift" height="48">
+</picture>
 
+# Mitschrift
 
 > **Archived proof of concept.** This repository is no longer maintained and is provided "as is", without warranty or support. It shows that local, offline speech transcription on Windows can be done with open-source software (faster-whisper) behind a simple GUI, instead of buying a transcription service. **Alternatives:** [Buzz](https://github.com/chidiwilliams/buzz), [Vibe](https://github.com/thewh1teagle/vibe), [whisper.cpp](https://github.com/ggml-org/whisper.cpp), [MacWhisper](https://goodsnooze.gumroad.com/l/macwhisper). See [Alternatives](#alternatives).
 
-A Windows application that converts speech in audio and video files into text. It provides a simple graphical interface -- no command-line knowledge needed for basic use.
+A Windows application that converts speech in audio and video files into text. It provides a simple graphical interface; no command-line knowledge is needed. The interface is in English or German, following the display language of Windows.
 
 > _Claude was used to polish and proof-read the code and documentation of this repository._
 
 <details>
 <summary>Status and limitations</summary>
 
-**Project status: archived proof of concept.** This repository shows that local,
-offline speech transcription on Windows can be done with open-source software
-(faster-whisper) behind a simple GUI, instead of buying a transcription service. It is
-no longer maintained and is provided "as is", without warranty or support. Review the
-external executable and test it with your setup before reuse; you are responsible for
-adapting it. The fixes from the 2026-11-01 source audit were merged without a
-verification run.
+**Project status: archived proof of concept.** Review the external program and test it with your setup before reuse; you are responsible for adapting it. The window was redesigned in December 2026. Its logic is tested, but the new window **has not yet been run on Windows**.
 
 **Disclaimer.** Automated transcripts and translations can contain errors. Verify
 important wording against the original recording; you are responsible for deciding
@@ -24,255 +22,139 @@ whether the output is suitable for your purpose.
 
 </details>
 
-**What it does:** Select an audio or video file (MP3, WAV, MP4), pick your settings, click "Start Transcription", and get a text transcript, subtitle file, or English translation.
+**What it does:** choose or drop a recording, press **Transcribe**, and get a text file, a subtitle file or an English translation.
 
-All processing happens locally on your computer. No files are uploaded to the internet.
+**What happens to your data:** the recording is processed on your computer and is not uploaded. The first time you use a quality level, its model is downloaded from huggingface.co (150 MB to 3.1 GB). Transcripts are saved in the folder you see in the window; if that folder syncs with a cloud service, so do they.
 
-## Quick Start for Windows Users
+## Setup
 
-**What you need:**
-1. **Windows 10 or later**
-2. **PowerShell 7+** -- Download from [Microsoft](https://learn.microsoft.com/en-us/powershell/scripting/install/installing-powershell-on-windows) if you do not have it
-3. **faster-whisper-xxl.exe** -- Download from [Purfview/whisper-standalone-win](https://github.com/Purfview/whisper-standalone-win) and place it in the same folder as the script
+You need Windows 10 or later and about 7 GB of free disk space.
 
-**How to run:**
-1. Right-click `run_faster_whisper_xxl.ps1` and select **Run with PowerShell 7** (or open PowerShell 7 and type `.\run_faster_whisper_xxl.ps1`)
-2. Click **Browse** to select your audio or video file
-3. Choose your settings (the defaults work well for most files)
-4. Click **Start Transcription**
-5. When finished, a message tells you where the output was saved
+1. **PowerShell 7.4 or later.** Install the current version (7.6 is supported until 2028) from [Microsoft](https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-windows).
+2. **Mitschrift.** On GitHub choose **Code > Download ZIP**. **Before you extract it**, right-click the ZIP file, choose **Properties**, tick **Unblock** and press **OK**. Otherwise Windows blocks the scripts inside. Then extract it into a folder of your own, for example in Documents.
+3. **Faster-Whisper-XXL**, the program that does the transcription. Download the Windows version from the [release page](https://github.com/Purfview/whisper-standalone-win/releases/tag/Faster-Whisper-XXL) (a `.7z` archive of about 1.4 GB; if Windows cannot open it, use [7-Zip](https://www.7-zip.org/)). Extract it and move the whole folder `Faster-Whisper-XXL` into the Mitschrift folder. The `.exe` file alone does not work.
 
-**Recommended first-time settings:**
-- Model Size: `medium` (good balance of speed and accuracy)
-- Device: `cpu` (works on any computer; use `cuda` if you have an NVIDIA GPU)
-- Output Format: `txt` for plain text, `srt` for subtitles
+Then double-click **Start Mitschrift.cmd**. A console window opens as well; keep it open, because closing it ends the transcription.
 
-## What this is (technical)
+## Use
 
-This project provides a WinForms-based GUI (`run_faster_whisper_xxl.ps1`) that launches an external transcription executable (default: `faster-whisper-xxl.exe`) with parameters selected in the GUI.
-The GUI is intended for interactive use, while the pipeline output is intended for automation (CSV/JSON logging, filtering for failures, etc.).
+1. Drag a recording into the window or choose one.
+2. Choose the spoken language if you know it. Automatic detection can be wrong.
+3. Press **Transcribe**. The window shows the elapsed time; the console window shows a progress bar. The computer stays awake until the end.
+4. Open the transcript, or show it in its folder.
 
-## How it works
+| Setting | Meaning |
+|---|---|
+| Quality | `medium` is the default. `turbo` is much faster than the large models but cannot translate. `large-v2` and `large-v3` are slow without an NVIDIA graphics card. `base` is for drafts. |
+| Result format | Plain text (`.txt`), subtitles (`.srt`) or web subtitles (`.vtt`) |
+| Save location | The folder of the recording or another one. An existing transcript is only replaced after you confirm it. |
+| Advanced settings | Processor or NVIDIA graphics card, translation into English, and the search parameters of the engine |
 
-Three parts run on your machine: the WinForms script, the PowerShell module it imports, and the external engine `faster-whisper-xxl.exe`, started as a child process.
+## Troubleshooting
 
-```mermaid
-flowchart LR
-  user((User))
-  subgraph pwsh [pwsh STA session]
-    script[run_faster_whisper_xxl.ps1]
-    module[FasterWhisperStandaloneGui]
-  end
-  config[("config.json<br/>(optional)")]
-  engine[faster-whisper-xxl.exe]
-  files[("txt / srt / vtt")]
-  pipeline[[PowerShell pipeline]]
-  user -->|clicks, picks file| script
-  script -->|calls public functions| module
-  module -->|reads defaults| config
-  module -->|"ProcessStartInfo + args"| engine
-  engine -->|writes| files
-  script -.->|"polls HasExited every 250 ms"| engine
-  script -->|"run summaries on close"| pipeline
-  classDef focus fill:#fde68a,stroke:#b45309,color:#1f2937
-  class module focus
-```
+- **"cannot be loaded" or "is not digitally signed"**: Windows blocked the downloaded files. Delete the extracted folder, unblock the ZIP file as described in step 2 and extract it again. Changing the execution policy of the computer is not necessary.
+- **The transcription engine is missing**: the folder `Faster-Whisper-XXL` must be inside the Mitschrift folder, with all its contents.
+- **The first run fails**: the model could not be downloaded. Check the internet connection and the free disk space. The engine folder must be writable.
+- **Errors with the graphics card**: choose the processor under **Advanced settings**. The CUDA libraries come with the engine; only the NVIDIA driver must be up to date.
+- **A problem was reported although the transcript exists**: the engine can crash while closing, after it has saved the transcript. Check that the text covers the recording to the end.
 
-The script owns everything visible: the form, dialogs, the exit-poll timer and the list of run summaries. The module holds all logic that does not need WinForms (config parsing, validation, executable lookup, argument building, summary finalization), so it also loads on macOS and Linux. The engine is the only part that touches the audio; it writes its output files itself, and this repository never reads them. Nothing goes over the network.
+## Settings file (optional)
 
-Where in the code:
+To change the defaults of the window, copy `run_faster_whisper_xxl.config.json.example` to `run_faster_whisper_xxl.config.json` and edit it. All keys are optional. The window tells you if the file cannot be read or contains invalid entries.
 
-- [run_faster_whisper_xxl.ps1](run_faster_whisper_xxl.ps1): startup checks, form, `Start` click handler, `ExitPollTimer`, `FormClosing` handler, pipeline output
-- [Get-FasterWhisperGuiConfig.ps1](Module/Public/Get-FasterWhisperGuiConfig.ps1): loads `run_faster_whisper_xxl.config.json`, falls back to [defaults](Module/Private/Get-FasterWhisperGuiDefaultConfig.ps1), clamps to the [option catalog](Module/Public/Get-FasterWhisperOptionCatalog.ps1)
+| Key | Values | Default |
+|---|---|---|
+| `ExecutablePath` | Name or path of the engine. Relative paths start at the Mitschrift folder. In JSON, double every backslash: `"C:\\Tools\\Faster-Whisper-XXL\\faster-whisper-xxl.exe"` | `faster-whisper-xxl.exe` |
+| `Device` | `cpu`, `cuda` | `cpu` |
+| `Language` | A [Whisper language code](https://github.com/openai/whisper/blob/main/whisper/tokenizer.py) such as `de`; empty for automatic detection | empty |
+| `Model` | `base`, `medium`, `turbo`, `large-v2`, `large-v3` | `medium` |
+| `OutputFormat` | `txt`, `srt`, `vtt` | `txt` |
+| `Task` | `transcribe`, `translate` (into English) | `transcribe` |
+| `BestOf`, `BeamSize` | 1 to 10 | 3, 5 |
+| `Patience` | 0.1 to 2.0 | 1.0 |
+| `Temperature` | 0.0 to 1.0 | 0.0 |
+| `PlayConfirmationSound` | `true`, `false` | `false` |
+| `ShowCliProgress` | Accepted for older files, no effect: the progress bar is always on, because without it the engine prints the transcript in the console | |
+| `UseInputDirectoryAsOutput` | `true` saves next to the recording, `false` asks for a folder | `true` |
 
-### What happens when you click Start Transcription
+The engine is looked up in the Mitschrift folder, in its subfolder `Faster-Whisper-XXL`, and then on `PATH`. Only `.exe` files are started. If `ExecutablePath` is more than a plain name, the window asks once per session whether you trust that program.
 
-```mermaid
-sequenceDiagram
-  autonumber
-  actor U as User
-  participant gui as run_faster_whisper_xxl.ps1
-  participant mod as Module
-  participant exe as faster-whisper-xxl.exe
-  U->>gui: Click "Start Transcription"
-  gui->>gui: Disable Start and Close
-  gui->>mod: Initialize-FasterWhisperRun
-  mod->>mod: Check language, confirm custom path,<br/>resolve .exe, input file, output dir
-  alt validation fails
-    mod-->>gui: run with Failure
-    gui-->>U: Message box, record failed summary
-  else validation passes
-    mod-->>gui: run with StartInfo
-    gui->>mod: Invoke-FasterWhisperRun
-    mod-)exe: Process.Start()
-    loop every 250 ms
-      gui->>exe: HasExited?
-    end
-    gui->>mod: Complete-FasterWhisperRun
-    mod-->>gui: finished summary
-    gui-->>U: Enable buttons, show result
-  end
-```
+## Automation
 
-Steps 3–4 never start anything: every check runs before the engine is launched, and a failed check still produces a summary (with an empty `ExitCode`), so a CSV log shows rejected runs too. Step 4 asks the user only when `ExecutablePath` contains a folder, and only once per session. The executable is looked up in the script folder first, then on `PATH`, and anything that is not a `.exe` is rejected. Step 10 polls from a UI-thread timer rather than a `Process.Exited` event, so the handler can touch the form and script variables directly.
-
-If you close the window while the engine is running, the script asks: **Yes** kills the process tree, **No** lets it finish, **Cancel** returns to the form. In both of the first two cases the script waits for the process after the window closes, completes its summary, and then writes every summary of the session to the pipeline (see [Run summary output](#run-summary-output)).
-
-Where in the code:
-
-- [Initialize-FasterWhisperRun.ps1](Module/Public/Initialize-FasterWhisperRun.ps1): validation chain and `ProcessStartInfo` (steps 3–7)
-- [Resolve-FasterWhisperExecutable.ps1](Module/Private/Resolve-FasterWhisperExecutable.ps1): script folder, then `PATH`
-- [Get-FasterWhisperArgumentList.ps1](Module/Private/Get-FasterWhisperArgumentList.ps1): engine command line (`--model`, `--output_dir`, `--beep_off`, …)
-- [Invoke-FasterWhisperRun.ps1](Module/Public/Invoke-FasterWhisperRun.ps1): starts the process (steps 8–9)
-- [Complete-FasterWhisperRun.ps1](Module/Public/Complete-FasterWhisperRun.ps1) and [Close-FasterWhisperRunSummary.ps1](Module/Private/Close-FasterWhisperRunSummary.ps1): end time, duration, exit code, `Succeeded` (steps 11–12)
-- [Close-FasterWhisperRunWithFailure.ps1](Module/Private/Close-FasterWhisperRunWithFailure.ps1): failed summary for steps 5–6
-
-## Features
-
-- WinForms GUI for selecting:
-  - Audio/video file (MP3, WAV, MP4) and output directory
-  - Processing device: `cpu` or `cuda` (NVIDIA GPU)
-  - Language (2-letter code, `yue` or `haw`, or leave empty for auto-detection)
-  - Model size: `base`, `medium` (default), `large-v2`, `large-v3`
-  - Output format: `txt` (plain text), `srt` (subtitles), `vtt` (web subtitles)
-  - Task: `transcribe` or `translate` (to English)
-  - Advanced decoding parameters (`best_of`, `beam_size`, `patience`, `temperature`)
-  - Completion notification sound (the engine's own beep)
-  - Console progress display
-- Automation-friendly output: one structured `PSCustomObject` per run
-- JSON configuration for default GUI values (optional)
-
-## Requirements
-
-- Windows (WinForms GUI; not supported on macOS/Linux)
-- PowerShell 7+ (`pwsh`)
-- Faster Whisper standalone executable available (looked up in this order):
-  - configured via JSON (`ExecutablePath`; a relative path is resolved against the script folder, and a path with a folder asks for confirmation once per session), or
-  - in the same folder as the script, or
-  - in `PATH`
-
-  Files with any extension other than `.exe` (for example `.cmd` or `.bat` found via `PATHEXT`) are rejected.
-
-## Quickstart (GUI)
-
-See [Quick Start for Windows Users](#quick-start-for-windows-users) above for a step-by-step guide.
-
-```powershell
-.\run_faster_whisper_xxl.ps1
-```
-
-PowerShell 7 starts in STA mode by default. If the session is not STA (for example `pwsh -MTA`), the script stops with a message; start it with `pwsh -STA -File .\run_faster_whisper_xxl.ps1`.
-Select an input file, configure options, click **Start Transcription**, and the result is saved to your chosen output folder. A structured run summary object is emitted to the pipeline for automation.
-
-## Configuration (optional JSON)
-
-Create `run_faster_whisper_xxl.config.json` next to `run_faster_whisper_xxl.ps1` (copy from `run_faster_whisper_xxl.config.json.example`).
-
-Supported keys (all optional; invalid values fall back to defaults, `BestOf`/`BeamSize` are limited to 1-10, `Patience` to 0.1-2.0 and `Temperature` to 0.0-2.0):
-
-- `ExecutablePath` (string)
-- `Device` (`cpu` or `cuda`)
-- `Language` (string)
-- `Model`
-- `OutputFormat` (`txt|srt|vtt`)
-- `Task` (`transcribe|translate`)
-- `BestOf` (number)
-- `BeamSize` (number)
-- `Patience` (number)
-- `Temperature` (number)
-- `PlayConfirmationSound` (boolean)
-- `ShowCliProgress` (boolean)
-- `UseInputDirectoryAsOutput` (boolean)
-
-Example:
-
-```json
-{
-  "ExecutablePath": "faster-whisper-xxl.exe",
-  "Device": "cuda",
-  "Language": "en",
-  "Model": "medium",
-  "OutputFormat": "txt",
-  "Task": "transcribe",
-  "BestOf": 3,
-  "BeamSize": 5,
-  "Patience": 1.2,
-  "Temperature": 0.0,
-  "PlayConfirmationSound": false,
-  "ShowCliProgress": true,
-  "UseInputDirectoryAsOutput": true
-}
-```
-
-## Automation / logging
-
-Even though the script is GUI-driven, it produces a structured object output that you can capture in an STA session.
-
-```powershell
-pwsh -NoProfile -STA -Command '$result = .\run_faster_whisper_xxl.ps1; $result | Format-List *'
-```
-
-Log runs to CSV:
+When the window closes, the script writes one object per attempted run to the pipeline, including runs that were rejected before the engine started:
 
 ```powershell
 pwsh -NoProfile -STA -Command '.\run_faster_whisper_xxl.ps1 | Export-Csv -NoTypeInformation -Path .\transcription-runs.csv -Append'
 ```
 
-## Run summary output
-
-When the window closes, the script emits one object per attempted run (including runs rejected by validation) with these properties, always in this order:
+The properties, always in this order:
 
 - `InputFile`, `OutputDirectory`, `Device`, `Language`, `Model`, `OutputFormat`, `Task`
 - `BestOf`, `BeamSize`, `Patience`, `Temperature`
 - `PlaySound`, `ShowCliProgress`
 - `Executable`, `StartTime`, `EndTime`, `DurationSeconds`, `ExitCode`, `Succeeded`, `ErrorMessage`
 
-`ExitCode` is empty when the engine was never started. Fields that validation did not reach (for example `Executable` after an invalid language) stay empty. A valid `Language` is recorded in lowercase, and once the input file is found, `InputFile` and `OutputDirectory` are full paths. A run you stop by closing the window and choosing **Yes** has `ErrorMessage` `Transcription stopped by user.`
+`Succeeded` means that the engine wrote a new transcript. It no longer depends on `ExitCode`, which the engine does not set reliably. `ExitCode` is empty when the engine was never started. `Get-Help .\run_faster_whisper_xxl.ps1 -Full` describes every property.
 
-## Validation (build / run / lint)
+## How it works
 
-Run from the repository root with PowerShell 7 (lint also runs on macOS/Linux; the GUI needs Windows). Linting requires PSScriptAnalyzer.
+```mermaid
+flowchart LR
+  user((User))
+  subgraph pwsh [pwsh STA session]
+    script[run_faster_whisper_xxl.ps1]
+    ui[UI: Controller, Platform, XAML]
+    module[FasterWhisperStandaloneGui]
+  end
+  config[("config.json<br/>(optional)")]
+  engine[faster-whisper-xxl.exe]
+  files[("txt / srt / vtt")]
+  pipeline[[PowerShell pipeline]]
+  user -->|recording, settings| ui
+  script -->|opens| ui
+  ui -->|calls public functions| module
+  module -->|reads defaults| config
+  module -->|"ProcessStartInfo + args"| engine
+  engine -->|writes| files
+  module -.->|"checks for a new file"| files
+  ui -.->|"polls HasExited every 250 ms"| engine
+  script -->|"run summaries on close"| pipeline
+```
+
+A run goes through three module functions. `Initialize-FasterWhisperRun` checks everything before anything starts: options, language, trust in a custom engine, the recording, whether the output folder is writable, and whether a transcript would be replaced. `Invoke-FasterWhisperRun` starts the process. `Complete-FasterWhisperRun` decides the outcome from the exit code and from whether a new transcript exists. A failed check still produces a summary.
+
+The engine runs in its own folder and shares the console window. During a run, closing the window asks whether to stop; the window closes once the engine has ended.
+
+```
+├── Start Mitschrift.cmd              Double-click to open
+├── run_faster_whisper_xxl.ps1        Entry point: requirements, window, pipeline output
+├── run_faster_whisper_xxl.config.json.example
+├── UI/
+│   ├── Controller.ps1                What the window does; no WPF types
+│   ├── Platform.ps1                  Everything that needs Windows: XAML, theme, dialogs, Explorer
+│   ├── Text.ps1, Strings.*.psd1      Interface text in English and German
+│   ├── *.xaml                        Window, dialog, styles and one colour file per theme
+│   └── Assets/                       Icon, mark and wordmark
+├── Module/                           Configuration, checks, process, summary; loads on any system
+└── .github/                          CI and Dependabot
+```
+
+Put new checks and process logic in the module, one function per file. Every interface text needs an entry in both `Strings` files.
+
+### Checks
+
+In a git clone; the ZIP download leaves out the files for development.
 
 | Action | Command |
 |--------|---------|
-| **Lint** | `pwsh -NoProfile -Command 'Invoke-ScriptAnalyzer -Path . -Recurse -Settings ./PSScriptAnalyzerSettings.psd1 -EnableExit'` |
-| **Run GUI** | `.\run_faster_whisper_xxl.ps1` |
+| Lint | `pwsh -NoProfile -Command 'Invoke-ScriptAnalyzer -Path . -Recurse -Settings ./PSScriptAnalyzerSettings.psd1 -EnableExit'` |
+| Load the window (Windows only) | `pwsh -NoProfile -STA -File ./.github/window-check.ps1` |
 
-There is no separate build step; the script and module are run directly. CI (`.github/workflows/ci.yml`) runs the same lint command on `windows-latest`.
-
-## Repository layout
-
-```
-faster-whisper-standalone-GUI/
-├── run_faster_whisper_xxl.ps1        Entry point: startup checks, WinForms window, run polling, pipeline output
-├── run_faster_whisper_xxl.config.json.example
-├── Module/                           FasterWhisperStandaloneGui module: all non-UI logic, loads on any OS
-│   ├── FasterWhisperStandaloneGui.psd1   Manifest; FunctionsToExport is the only export list
-│   ├── FasterWhisperStandaloneGui.psm1   Dot-sources Private/ then Public/
-│   ├── Public/    Get-FasterWhisperOptionCatalog, Get-FasterWhisperGuiConfig,
-│   │              Initialize-FasterWhisperRun, Invoke-FasterWhisperRun, Complete-FasterWhisperRun
-│   └── Private/   config parsing, defaults, executable resolution, argument list,
-│                  summary finalization
-├── PSScriptAnalyzerSettings.psd1     Lint configuration (severity Error, Warning)
-└── .github/       CI workflow and Dependabot
-```
-
-Dependency direction: the entry script depends on the module's public functions; the module never references WinForms. Put new validation, settings or process logic in the module (one function per file, private unless the script needs it) and keep the script limited to UI.
-
-For archive notice and maintained alternative, see [ARCHIVE.md](ARCHIVE.md).
+CI runs both on pull requests. There is no build step.
 
 ## Security
 
-- Do not include secrets or personal data in issues, logs, or test fixtures.
-- For reporting vulnerabilities, see `SECURITY.md`.
-
-## Troubleshooting
-
-- **”Transcription engine not found”**: Download `faster-whisper-xxl.exe` from [Purfview/whisper-standalone-win](https://github.com/Purfview/whisper-standalone-win) and place it in the same folder as the script. Alternatively, add its location to your system PATH or set `ExecutablePath` in the JSON config file.
-- **No output files created**: Make sure the input file exists and the output folder is writable. Try selecting a different output directory.
-- **CUDA errors or GPU problems**: Switch the Processing Device to `cpu` to verify the tool works, then check that your NVIDIA GPU drivers and CUDA toolkit are correctly installed.
-- **No progress shown during transcription**: Check the “Show progress in console window” option before starting.
-- **Script does not start**: Make sure you are using PowerShell 7+ (`pwsh`), not Windows PowerShell 5.1. You can check your version by running `$PSVersionTable.PSVersion` in PowerShell. If it stops with "This script needs an STA session", start it with `pwsh -STA -File .\run_faster_whisper_xxl.ps1`.
+Do not include secrets or personal data in issues, logs or test files. See [SECURITY.md](SECURITY.md) and the [archive notice](ARCHIVE.md).
 
 ## Alternatives
 
@@ -287,4 +169,4 @@ These projects are maintained and cover the same task.
 
 ## License
 
-MIT. See `LICENSE`.
+MIT. See `LICENSE`. Faster-Whisper-XXL is a separate program with its own terms and is not part of this repository.

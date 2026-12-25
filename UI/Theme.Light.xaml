@@ -1,0 +1,30 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="Brush.Window" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="Brush.Band" Color="#F3F3F3"/>
+  <SolidColorBrush x:Key="Brush.FileArea" Color="#F8F8F8"/>
+  <SolidColorBrush x:Key="Brush.Control" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="Brush.ControlHover" Color="#F0F0F0"/>
+  <SolidColorBrush x:Key="Brush.ControlPressed" Color="#E4E4E4"/>
+  <SolidColorBrush x:Key="Brush.ControlDisabled" Color="#F3F3F3"/>
+  <SolidColorBrush x:Key="Brush.ItemHover" Color="#F0F0F0"/>
+  <SolidColorBrush x:Key="Brush.OnItemHover" Color="#1B1B1B"/>
+  <SolidColorBrush x:Key="Brush.Border" Color="#858585"/>
+  <SolidColorBrush x:Key="Brush.BorderHover" Color="#5C5C5C"/>
+  <SolidColorBrush x:Key="Brush.BorderDisabled" Color="#CFCFCF"/>
+  <SolidColorBrush x:Key="Brush.Divider" Color="#DADADA"/>
+  <SolidColorBrush x:Key="Brush.Text" Color="#1B1B1B"/>
+  <SolidColorBrush x:Key="Brush.ControlText" Color="#1B1B1B"/>
+  <SolidColorBrush x:Key="Brush.TextSecondary" Color="#595959"/>
+  <SolidColorBrush x:Key="Brush.TextDisabled" Color="#8F8F8F"/>
+  <SolidColorBrush x:Key="Brush.Logo" Color="#2148B0"/>
+  <SolidColorBrush x:Key="Brush.Link" Color="#2148B0"/>
+  <SolidColorBrush x:Key="Brush.Ink" Color="#2148B0"/>
+  <SolidColorBrush x:Key="Brush.InkHover" Color="#1A3B94"/>
+  <SolidColorBrush x:Key="Brush.InkPressed" Color="#142E75"/>
+  <SolidColorBrush x:Key="Brush.OnInk" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="Brush.DropFill" Color="#E3EAF8"/>
+  <SolidColorBrush x:Key="Brush.Success" Color="#1B7431"/>
+  <SolidColorBrush x:Key="Brush.Warning" Color="#8A5700"/>
+  <SolidColorBrush x:Key="Brush.Error" Color="#B3261E"/>
+</ResourceDictionary>

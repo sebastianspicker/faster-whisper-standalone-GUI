@@ -4,6 +4,16 @@
 *.ps1 text eol=crlf
 *.psm1 text eol=crlf
 *.psd1 text eol=crlf
+*.cmd text eol=crlf
 
 *.md text eol=lf
 *.yml text eol=lf
+*.xaml text eol=lf
+*.svg text eol=lf
+*.ico binary
+
+# Not needed by people who download the ZIP
+.github export-ignore
+.codacy.yml export-ignore
+.editorconfig export-ignore
+PSScriptAnalyzerSettings.psd1 export-ignore

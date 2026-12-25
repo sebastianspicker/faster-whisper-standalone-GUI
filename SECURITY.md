@@ -2,26 +2,17 @@
 
 > **This repository is archived.** It no longer accepts issues, pull requests or security reports, and no fixes will be released. You are welcome to fork it; see [ARCHIVE.md](ARCHIVE.md).
 
-## Supported Versions
+This project is **provided as is** and is **no longer actively maintained**. For maintained alternatives, see [Alternatives](README.md#alternatives).
 
-This project is **provided as is** and is **no longer actively maintained**. No formal support or security update windows are offered. Vulnerabilities may not be addressed. For maintained alternatives, see [Alternatives](README.md#alternatives).
+## For forks
 
-If you still wish to report a security issue, please follow the process below.
+These rules protect the user. Keep them when you change the code:
 
-## Reporting a Vulnerability
-Please do not open public issues for security vulnerabilities.
+- Only `.exe` files are started, and arguments are passed as a list.
+- An engine outside the usual places is started only after the user has confirmed it. It is not even looked up before that.
+- The engine runs in its own folder, not in the folder of the recording.
+- An existing transcript is replaced only after the user has confirmed it.
+- XAML can run code, so it is loaded only from the `UI` folder.
+- Only `http` and `https` links are opened.
 
-Contact the maintainer via GitHub or open a private security advisory if the repository supports it. Include:
-- Description of the issue and potential impact
-- Steps to reproduce
-- Any proof-of-concept (redact secrets)
-- Suggested fix if available
-
-## Scope
-- PowerShell GUI script and module in this repository
-- Configuration handling and argument building
-
-## Out of Scope
-- The external Faster Whisper executable
-- OS-level or driver issues
-- Third-party dependencies outside this repository
+The external program Faster-Whisper-XXL is not part of this repository. Its publisher provides no checksums, so download it only from the page linked in the README.

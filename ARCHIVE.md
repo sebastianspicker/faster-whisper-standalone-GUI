@@ -4,4 +4,4 @@ This repository was archived on 2026-12-07. It is a proof of concept: it shows t
 
 Maintained alternatives: see [README](README.md#alternatives).
 
-Build and check commands are documented in [README.md](README.md#validation-build--run--lint).
+Build and check commands are documented in [README.md](README.md#checks).

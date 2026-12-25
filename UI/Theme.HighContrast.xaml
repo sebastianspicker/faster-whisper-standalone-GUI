@@ -1,0 +1,31 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Read once per load; the window reloads its theme when Windows changes -->
+  <SolidColorBrush x:Key="Brush.Window" Color="{x:Static SystemColors.WindowColor}"/>
+  <SolidColorBrush x:Key="Brush.Band" Color="{x:Static SystemColors.WindowColor}"/>
+  <SolidColorBrush x:Key="Brush.FileArea" Color="{x:Static SystemColors.WindowColor}"/>
+  <SolidColorBrush x:Key="Brush.Control" Color="{x:Static SystemColors.ControlColor}"/>
+  <SolidColorBrush x:Key="Brush.ControlHover" Color="{x:Static SystemColors.ControlColor}"/>
+  <SolidColorBrush x:Key="Brush.ControlPressed" Color="{x:Static SystemColors.ControlColor}"/>
+  <SolidColorBrush x:Key="Brush.ControlDisabled" Color="{x:Static SystemColors.ControlColor}"/>
+  <SolidColorBrush x:Key="Brush.ItemHover" Color="{x:Static SystemColors.HighlightColor}"/>
+  <SolidColorBrush x:Key="Brush.OnItemHover" Color="{x:Static SystemColors.HighlightTextColor}"/>
+  <SolidColorBrush x:Key="Brush.Border" Color="{x:Static SystemColors.ControlTextColor}"/>
+  <SolidColorBrush x:Key="Brush.BorderHover" Color="{x:Static SystemColors.HighlightColor}"/>
+  <SolidColorBrush x:Key="Brush.BorderDisabled" Color="{x:Static SystemColors.GrayTextColor}"/>
+  <SolidColorBrush x:Key="Brush.Divider" Color="{x:Static SystemColors.ActiveBorderColor}"/>
+  <SolidColorBrush x:Key="Brush.Text" Color="{x:Static SystemColors.WindowTextColor}"/>
+  <SolidColorBrush x:Key="Brush.ControlText" Color="{x:Static SystemColors.ControlTextColor}"/>
+  <SolidColorBrush x:Key="Brush.TextSecondary" Color="{x:Static SystemColors.WindowTextColor}"/>
+  <SolidColorBrush x:Key="Brush.TextDisabled" Color="{x:Static SystemColors.GrayTextColor}"/>
+  <SolidColorBrush x:Key="Brush.Logo" Color="{x:Static SystemColors.WindowTextColor}"/>
+  <SolidColorBrush x:Key="Brush.Link" Color="{x:Static SystemColors.HotTrackColor}"/>
+  <SolidColorBrush x:Key="Brush.Ink" Color="{x:Static SystemColors.HighlightColor}"/>
+  <SolidColorBrush x:Key="Brush.InkHover" Color="{x:Static SystemColors.HighlightColor}"/>
+  <SolidColorBrush x:Key="Brush.InkPressed" Color="{x:Static SystemColors.HighlightColor}"/>
+  <SolidColorBrush x:Key="Brush.OnInk" Color="{x:Static SystemColors.HighlightTextColor}"/>
+  <SolidColorBrush x:Key="Brush.DropFill" Color="{x:Static SystemColors.WindowColor}"/>
+  <SolidColorBrush x:Key="Brush.Success" Color="{x:Static SystemColors.WindowTextColor}"/>
+  <SolidColorBrush x:Key="Brush.Warning" Color="{x:Static SystemColors.WindowTextColor}"/>
+  <SolidColorBrush x:Key="Brush.Error" Color="{x:Static SystemColors.WindowTextColor}"/>
+</ResourceDictionary>

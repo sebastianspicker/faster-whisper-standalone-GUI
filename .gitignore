@@ -80,3 +80,38 @@ rewritten/
 
 # Local Codex guidance.
 /CODEX.md
+
+# The engine and its models
+/Faster-Whisper-XXL/
+/_models/
+/_xxl_data/
+/faster-whisper-xxl.exe
+/ffmpeg.exe
+
+# Recordings, transcripts and logs: often confidential
+*.mp3
+*.wav
+*.m4a
+*.mp4
+*.flac
+*.ogg
+*.opus
+*.wma
+*.mkv
+*.mov
+*.webm
+*.aac
+*.aif
+*.aiff
+*.avi
+*.m4b
+*.m4v
+*.mka
+*.mpeg
+*.mpg
+*.oga
+*.wmv
+/*.txt
+*.srt
+*.vtt
+/*.csv

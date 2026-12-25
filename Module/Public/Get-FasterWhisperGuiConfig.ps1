@@ -3,70 +3,76 @@
     Loads the GUI configuration from a JSON file, falling back to defaults.
 
 .DESCRIPTION
-    Reads the JSON file at ConfigPath. A missing, empty or invalid file yields the default
-    configuration. Enum-like values (Device, Model, OutputFormat, Task) are lower-cased and
-    replaced by the default when not in the option catalog. BestOf, BeamSize, Patience and
-    Temperature are clamped to the ranges of the option catalog (not quantized). A blank
-    ExecutablePath is replaced by the default.
+    A missing or empty file yields the default configuration. An unreadable file does too, and so
+    does each invalid value; pass IssueList to learn about both. Text values are trimmed, choices
+    and the language code are lower-cased, numbers are limited to the ranges of the option catalog
+    and rounded to one decimal place.
 
 .PARAMETER ConfigPath
     Path of the JSON config file. The file does not have to exist.
+
+.PARAMETER IssueList
+    Optional list that receives one object per problem, with the properties Kind ('File', 'Value'
+    or 'UnknownKey'), Key and Detail.
 
 .OUTPUTS
     System.Management.Automation.PSCustomObject with the 13 configuration keys.
 
 .EXAMPLE
-    $config = Get-FasterWhisperGuiConfig -ConfigPath .\run_faster_whisper_xxl.config.json
+    $issues = [System.Collections.Generic.List[object]]::new()
+    $config = Get-FasterWhisperGuiConfig -ConfigPath .\run_faster_whisper_xxl.config.json -IssueList $issues
 #>
 function Get-FasterWhisperGuiConfig {
     [CmdletBinding()]
     [OutputType([pscustomobject])]
     param(
         [Parameter(Mandatory)]
-        [string]$ConfigPath
+        [string]$ConfigPath,
+
+        [Parameter()]
+        [AllowEmptyCollection()]
+        [System.Collections.Generic.List[object]]$IssueList = [System.Collections.Generic.List[object]]::new()
     )
 
     $defaults = Get-FasterWhisperGuiDefaultConfig
     $catalog = Get-FasterWhisperOptionCatalog
 
     $parsed = $null
-    if (Test-Path -LiteralPath $ConfigPath) {
-        $parsed = Get-JsonObjectFromFile -Path $ConfigPath
+    try {
+        if (Test-Path -LiteralPath $ConfigPath) { $parsed = Get-JsonObjectFromFile -Path $ConfigPath }
     }
-
-    # Missing or invalid JSON: an empty object makes every key fall back to its default below.
+    catch {
+        $IssueList.Add([pscustomobject]@{ Kind = 'File'; Key = $null; Detail = $_.Exception.Message })
+    }
+    # An empty object makes every key fall back to its default below
     if (-not $parsed) { $parsed = [pscustomobject]@{} }
 
-    $device = (Get-ConfigStringOrDefault -Object $parsed -PropertyName 'Device' -DefaultValue $defaults.Device).ToLowerInvariant()
-    $model = (Get-ConfigStringOrDefault -Object $parsed -PropertyName 'Model' -DefaultValue $defaults.Model).ToLowerInvariant()
-    $outputFormat = (Get-ConfigStringOrDefault -Object $parsed -PropertyName 'OutputFormat' -DefaultValue $defaults.OutputFormat).ToLowerInvariant()
-    $task = (Get-ConfigStringOrDefault -Object $parsed -PropertyName 'Task' -DefaultValue $defaults.Task).ToLowerInvariant()
-
-    if (-not ($catalog.Devices -contains $device)) { $device = $defaults.Device }
-    if (-not ($catalog.Models -contains $model)) { $model = $defaults.Model }
-    if (-not ($catalog.Formats -contains $outputFormat)) { $outputFormat = $defaults.OutputFormat }
-    if (-not ($catalog.Tasks -contains $task)) { $task = $defaults.Task }
-
-    $bestOf = Get-ConfigNumberOrDefault -Object $parsed -PropertyName 'BestOf' -DefaultValue $defaults.BestOf -CastTo 'int'
-    $beamSize = Get-ConfigNumberOrDefault -Object $parsed -PropertyName 'BeamSize' -DefaultValue $defaults.BeamSize -CastTo 'int'
-    $patience = Get-ConfigNumberOrDefault -Object $parsed -PropertyName 'Patience' -DefaultValue $defaults.Patience -CastTo 'double'
-    $temperature = Get-ConfigNumberOrDefault -Object $parsed -PropertyName 'Temperature' -DefaultValue $defaults.Temperature -CastTo 'double'
-    if ([double]::IsNaN($patience)) { $patience = $defaults.Patience }
-    if ([double]::IsNaN($temperature)) { $temperature = $defaults.Temperature }
-
-    return [pscustomobject]@{
-        ExecutablePath = Get-ConfigStringOrDefault -Object $parsed -PropertyName 'ExecutablePath' -DefaultValue $defaults.ExecutablePath
-        Device = $device
-        Language = Get-ConfigStringOrDefault -Object $parsed -PropertyName 'Language' -DefaultValue $defaults.Language -AllowEmpty
-        Model = $model
-        OutputFormat = $outputFormat
-        Task = $task
-        BestOf = [int][Math]::Clamp($bestOf, [int]$catalog.BestOf.Minimum, [int]$catalog.BestOf.Maximum)
-        BeamSize = [int][Math]::Clamp($beamSize, [int]$catalog.BeamSize.Minimum, [int]$catalog.BeamSize.Maximum)
-        Patience = [double][Math]::Clamp($patience, [double]$catalog.Patience.Minimum, [double]$catalog.Patience.Maximum)
-        Temperature = [double][Math]::Clamp($temperature, [double]$catalog.Temperature.Minimum, [double]$catalog.Temperature.Maximum)
-        PlayConfirmationSound = Get-ConfigBoolOrDefault -Object $parsed -PropertyName 'PlayConfirmationSound' -DefaultValue $defaults.PlayConfirmationSound
-        ShowCliProgress = Get-ConfigBoolOrDefault -Object $parsed -PropertyName 'ShowCliProgress' -DefaultValue $defaults.ShowCliProgress
-        UseInputDirectoryAsOutput = Get-ConfigBoolOrDefault -Object $parsed -PropertyName 'UseInputDirectoryAsOutput' -DefaultValue $defaults.UseInputDirectoryAsOutput
+    foreach ($name in $parsed.PSObject.Properties.Name) {
+        if ($name -notin $defaults.PSObject.Properties.Name) {
+            $IssueList.Add([pscustomobject]@{ Kind = 'UnknownKey'; Key = $name; Detail = $null })
+        }
     }
+
+    $rules = [ordered]@{
+        ExecutablePath            = @{ Type = 'string' }
+        Device                    = @{ Type = 'string'; Allowed = $catalog.Devices }
+        Language                  = @{ Type = 'string'; Allowed = $catalog.Languages }
+        Model                     = @{ Type = 'string'; Allowed = $catalog.Models }
+        OutputFormat              = @{ Type = 'string'; Allowed = $catalog.Formats }
+        Task                      = @{ Type = 'string'; Allowed = $catalog.Tasks }
+        BestOf                    = @{ Type = 'int'; Range = $catalog.BestOf }
+        BeamSize                  = @{ Type = 'int'; Range = $catalog.BeamSize }
+        Patience                  = @{ Type = 'double'; Range = $catalog.Patience }
+        Temperature               = @{ Type = 'double'; Range = $catalog.Temperature }
+        PlayConfirmationSound     = @{ Type = 'bool' }
+        ShowCliProgress           = @{ Type = 'bool' }
+        UseInputDirectoryAsOutput = @{ Type = 'bool' }
+    }
+
+    $config = [ordered]@{}
+    foreach ($key in $rules.Keys) {
+        $rule = $rules[$key]
+        $config[$key] = Read-ConfigValue -Object $parsed -Key $key -Default $defaults.$key -IssueList $IssueList @rule
+    }
+    return [pscustomobject]$config
 }

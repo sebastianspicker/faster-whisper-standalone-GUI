@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     Starts a process from Run.StartInfo and stores it in Run.Process. When the process cannot be
-    started, Run.Failure is set (Title 'Error', Icon 'Error') and the summary is finalized as
+    started, Run.Failure is set (Code 'EngineStartFailed') and the summary is finalized as
     failed. The caller owns waiting for the process and then calls Complete-FasterWhisperRun.
 
 .PARAMETER Run
@@ -29,6 +29,8 @@ function Invoke-FasterWhisperRun {
     $process = [System.Diagnostics.Process]::new()
     try {
         $process.StartInfo = $Run.StartInfo
+        # Time spent on questions before the start does not count as run time
+        $Run.Summary.StartTime = Get-Date
         $null = $process.Start()
         $Run.Process = $process
         return $true
@@ -36,7 +38,7 @@ function Invoke-FasterWhisperRun {
     catch {
         $process.Dispose()
         $exe = $Run.Summary.Executable
-        $null = Close-FasterWhisperRunWithFailure -Run $Run -Title 'Error' -Message "Failed to start the transcription engine.`n`nPlease verify that '$exe' is a valid executable and try again.`n`nDetails: $($_.Exception.Message)"
+        $null = Close-FasterWhisperRunWithFailure -Run $Run -Code 'EngineStartFailed' -Title 'Error' -Message "Failed to start the transcription engine.`n`nPlease verify that '$exe' is a valid executable and try again.`n`nDetails: $($_.Exception.Message)"
         return $false
     }
 }

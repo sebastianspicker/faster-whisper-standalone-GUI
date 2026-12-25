@@ -1,5 +1,16 @@
+<#
+.SYNOPSIS
+    Returns the built-in default of every configuration key.
+
+.OUTPUTS
+    System.Management.Automation.PSCustomObject with the 13 configuration keys.
+
+.EXAMPLE
+    (Get-FasterWhisperGuiDefaultConfig).Model
+#>
 function Get-FasterWhisperGuiDefaultConfig {
     [CmdletBinding()]
+    [OutputType([pscustomobject])]
     param()
 
     [pscustomobject]@{

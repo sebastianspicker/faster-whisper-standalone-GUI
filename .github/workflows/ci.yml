@@ -13,8 +13,7 @@ permissions:
 
 jobs:
   powershell-quality:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]')
-    name: ScriptAnalyzer
+    name: Lint and load
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
@@ -23,18 +22,26 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Ensure analysis module
-        shell: pwsh
-        run: |
-          Set-StrictMode -Version Latest
-          $ErrorActionPreference = 'Stop'
-          if (-not (Get-Module -ListAvailable -Name PSScriptAnalyzer)) {
-            Install-Module PSScriptAnalyzer -Scope CurrentUser -Force -SkipPublisherCheck
-          }
-
       - name: ScriptAnalyzer
         shell: pwsh
         run: |
-          Set-StrictMode -Version Latest
           $ErrorActionPreference = 'Stop'
+          $version = '1.25.0'
+          if (-not (Get-Module -ListAvailable -FullyQualifiedName @{ ModuleName = 'PSScriptAnalyzer'; RequiredVersion = $version })) {
+            Install-Module PSScriptAnalyzer -RequiredVersion $version -Scope CurrentUser -Force
+          }
+          Import-Module PSScriptAnalyzer -RequiredVersion $version
           Invoke-ScriptAnalyzer -Path . -Recurse -Settings ./PSScriptAnalyzerSettings.psd1 -EnableExit
+
+      - name: Module
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $manifest = Test-ModuleManifest ./Module/FasterWhisperStandaloneGui.psd1
+          Import-Module $manifest.Path
+          $missing = $manifest.ExportedFunctions.Keys.Where({ -not (Get-Command $_ -Module $manifest.Name -ErrorAction Ignore) })
+          if ($missing) { throw "Not exported: $missing" }
+
+      - name: Window
+        shell: pwsh
+        run: pwsh -NoProfile -STA -File ./.github/window-check.ps1
